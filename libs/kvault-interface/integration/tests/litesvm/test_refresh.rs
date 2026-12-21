@@ -13,7 +13,9 @@
 //! lending markets and execute the deposit on-chain WITHOUT any shim, so the
 //! library is solely responsible for supplying both lending markets.
 
-use solana_sdk::{signature::Keypair, signer::Signer, transaction::Transaction};
+use solana_keypair::Keypair;
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 
 use super::setup;
 

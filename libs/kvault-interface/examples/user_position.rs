@@ -21,7 +21,7 @@ use std::str::FromStr;
 use kvault_interface::{pda, state::VaultState, Fraction, KVAULT_PROGRAM_ID};
 use solana_client::rpc_client::RpcClient;
 use solana_pubkey::Pubkey;
-use spl_associated_token_account::get_associated_token_address;
+use spl_associated_token_account_interface::address::get_associated_token_address;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rpc_client = RpcClient::new("https://api.mainnet-beta.solana.com");

@@ -1,4 +1,4 @@
-mod pyth;
+mod scope;
 mod setup;
 mod test_deposit;
 mod test_from_account_data;

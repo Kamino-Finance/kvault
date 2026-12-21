@@ -1,8 +1,9 @@
 //! # kvault-interface
 //!
 //! Instruction builders and zero-copy account deserialization for
-//! Kamino Vault (Kvault). No `anchor-lang` dependency;
-//! targets `solana-sdk` v2.x.
+//! Kamino Vault (Kvault). No `anchor-lang` dependency. Its `Pubkey` and `Instruction` are the
+//! Solana 4 types, which Anchor 1.x and the Solana 3 crates also use (see
+//! [Compatibility](#compatibility)).
 //!
 //! ## Quick start
 //!
@@ -10,14 +11,33 @@
 //!
 //! ```toml
 //! [dependencies]
+//! # Without a `tag` (a release tag, `release/v<version>`), `cargo update` moves to every new
+//! # release, breaking ones included.
 //! kvault-interface = { git = "https://github.com/Kamino-Finance/kvault" }
-//! klend-interface = { git = "https://github.com/Kamino-Finance/klend" }
-//! solana-pubkey = "2.1"
-//! solana-instruction = "2.1"
-//! solana-sdk = "~2.3"
-//! solana-client = "2.1"
-//! spl-associated-token-account = "6"
+//! solana-pubkey = "4"
+//! solana-instruction = "3.5.1"
+//! solana-sdk = "4"
+//! # Needs Rust 1.97.1 (4.4 needs 1.98.1, 4.5 needs 1.99.1).
+//! solana-client = "~4.3"
+//! spl-associated-token-account-interface = "2"
 //! ```
+//!
+//! ## Compatibility
+//!
+//! - **Rust:** 1.89 or later for this crate (the Solana 4 client crates need more; see the
+//!   Quick start). `fixed` 1.31 and later need Rust 1.93; on an older Rust, run
+//!   `cargo update -p fixed --precise 1.30.0`.
+//! - **Solana 4 crates** (`solana-pubkey` 4, `solana-address` 2, `solana-instruction` 4):
+//!   the same types as this crate's (it requires `solana-instruction` 3.5.1, which re-exports
+//!   4.x).
+//! - **Solana 3 crates and Anchor 1.x** (either `solana-v3` or `solana-v4`): the same types,
+//!   when the lockfile has `solana-address` 1.1.0 or later (it re-exports 2.x). With 1.0.x in
+//!   the lockfile, run `cargo update -p solana-address@<that version>`.
+//! - **Solana 2.x crates and Anchor 0.x:** not supported; use 0.3 from crates.io:
+//!   `kvault-interface = "0.3"`.
+//! - `klend-interface` 0.13.x, which this crate re-exports as [`klend_interface`]: use it from there
+//!   rather than as a separate dependency, so both crates share one copy of its types (such as the
+//!   [`klend_interface::state::Reserve`] that [`ReserveInfo::from_reserve`] takes).
 //!
 //! ## Two-level API
 //!
@@ -60,13 +80,13 @@
 //! let vault = VaultInfo::from_account_data(vault_pubkey, &vault_data.data, &reserve_infos)?;
 //!
 //! // 2. Derive user token accounts
-//! let user_token_ata = spl_associated_token_account::get_associated_token_address_with_program_id(
+//! let user_token_ata = spl_associated_token_account_interface::address::get_associated_token_address_with_program_id(
 //!     &owner,
 //!     &vault.token_mint,
 //!     &vault.token_program,
 //! );
 //! let shares_mint = kvault_interface::pda::shares_mint(&KVAULT_PROGRAM_ID, &vault_pubkey).0;
-//! let user_shares_ata = spl_associated_token_account::get_associated_token_address(&owner, &shares_mint);
+//! let user_shares_ata = spl_associated_token_account_interface::address::get_associated_token_address(&owner, &shares_mint);
 //!
 //! // 3. Build a deposit instruction — PDAs and remaining accounts are derived automatically
 //! let ix = helpers::deposit::deposit(&vault, owner, user_token_ata, user_shares_ata, 1_000_000);
@@ -127,6 +147,9 @@ pub const KVAULT_PROGRAM_ID: Pubkey = pubkey!("KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKw
 /// Kamino Vault (staging) program ID.
 pub const KVAULT_STAGING_PROGRAM_ID: Pubkey =
     pubkey!("stKvQfwRsQiKnLtMNVLHKS3exFJmZFsgfzBPWHECUYK");
+
+// klend-interface, whose types this crate's API takes (e.g. `ReserveInfo::from_reserve`).
+pub use klend_interface;
 
 // Re-export well-known IDs from klend-interface to avoid duplication.
 pub use klend_interface::{

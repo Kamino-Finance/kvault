@@ -6,7 +6,7 @@ use kvault_interface::discriminators::{
 use kvault_interface::errors::KvaultError;
 use kvault_interface::pda;
 use kvault_interface::KVAULT_PROGRAM_ID;
-use solana_sdk::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
 
 // ---------------------------------------------------------------------------
 // Discriminator tests

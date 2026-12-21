@@ -1,5 +1,7 @@
 use kvault_interface::pda;
-use solana_sdk::{signature::Keypair, signer::Signer, transaction::Transaction};
+use solana_keypair::Keypair;
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 
 use super::setup;
 
@@ -7,11 +9,7 @@ use super::setup;
 fn deposit_tokens(
     env: &mut setup::TestEnv,
     amount: u64,
-) -> (
-    Keypair,
-    solana_sdk::pubkey::Pubkey,
-    solana_sdk::pubkey::Pubkey,
-) {
+) -> (Keypair, solana_pubkey::Pubkey, solana_pubkey::Pubkey) {
     let user = Keypair::new();
     env.svm.airdrop(&user.pubkey(), 10_000_000_000).unwrap();
 

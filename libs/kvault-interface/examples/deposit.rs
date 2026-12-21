@@ -21,7 +21,7 @@ use kvault_interface::{
 use solana_client::rpc_client::RpcClient;
 use solana_pubkey::Pubkey;
 use solana_sdk::signer::{keypair::read_keypair_file, Signer};
-use spl_associated_token_account::{
+use spl_associated_token_account_interface::address::{
     get_associated_token_address, get_associated_token_address_with_program_id,
 };
 

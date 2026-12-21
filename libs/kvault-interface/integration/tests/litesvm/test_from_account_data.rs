@@ -4,7 +4,7 @@ use kvault_interface::{
     state::{from_account_data, AccountDataError, GlobalConfig, VaultState},
     KVAULT_PROGRAM_ID,
 };
-use solana_sdk::signer::Signer;
+use solana_signer::Signer;
 use spl_discriminator::SplDiscriminate;
 
 use super::setup;

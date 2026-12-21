@@ -1,13 +1,15 @@
 use kvault_interface::pda;
-use solana_sdk::{signature::Keypair, signer::Signer, transaction::Transaction};
+use solana_keypair::Keypair;
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 
 use super::setup;
 
 #[test]
-fn test_redeem_in_kind() {
+fn test_invest() {
     let mut env = setup::setup_full_env();
 
-    // Deposit
+    // First deposit some tokens
     let user = Keypair::new();
     env.svm.airdrop(&user.pubkey(), 10_000_000_000).unwrap();
 
@@ -48,7 +50,16 @@ fn test_redeem_in_kind() {
     );
     env.svm.send_transaction(tx).unwrap();
 
-    // Invest
+    // Read token_vault balance before invest
+    let (token_vault, _) =
+        pda::token_vault(&kvault_interface::KVAULT_PROGRAM_ID, &vault_info.address);
+    let token_vault_before = setup::token_balance(&mut env.svm, &token_vault);
+    assert!(
+        token_vault_before > 0,
+        "Token vault should have tokens after deposit"
+    );
+
+    // Create payer token account for invest
     let payer = Keypair::new();
     env.svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
     let payer_token_ata =
@@ -73,43 +84,22 @@ fn test_redeem_in_kind() {
     );
     env.svm.send_transaction(tx).unwrap();
 
-    // Prepare for redeem: user needs a cToken account
-    let reserve_info = setup::build_reserve_info(&env);
-    let user_ctoken_ta = setup::create_token_account(
-        &mut env.svm,
-        &env.admin,
-        &reserve_info.collateral_mint,
-        &user.pubkey(),
+    // Verify: token vault decreased
+    let token_vault_after = setup::token_balance(&mut env.svm, &token_vault);
+    assert!(
+        token_vault_after < token_vault_before,
+        "Token vault should decrease after invest"
     );
 
-    let shares_balance = setup::token_balance(&mut env.svm, &user_shares_ata);
-    assert!(shares_balance > 0);
-
-    // Redeem in kind
-    let vault_info = setup::build_vault_info(&env);
-
-    let redeem_ix = kvault_interface::helpers::redeem_in_kind(
-        &vault_info,
-        user.pubkey(),
-        &reserve_info,
-        user_ctoken_ta,
-        user_shares_ata,
-        shares_balance,
+    // Verify: ctoken vault has tokens
+    let (ctoken_vault, _) = pda::ctoken_vault(
+        &kvault_interface::KVAULT_PROGRAM_ID,
+        &vault_info.address,
+        &env.reserve.pubkey(),
     );
-
-    let tx = Transaction::new_signed_with_payer(
-        &[redeem_ix],
-        Some(&user.pubkey()),
-        &[&user],
-        env.svm.latest_blockhash(),
+    let ctoken_balance = setup::token_balance(&mut env.svm, &ctoken_vault);
+    assert!(
+        ctoken_balance > 0,
+        "CToken vault should have tokens after invest"
     );
-    env.svm.send_transaction(tx).unwrap();
-
-    // Verify: user received cTokens
-    let ctoken_bal = setup::token_balance(&mut env.svm, &user_ctoken_ta);
-    assert!(ctoken_bal > 0, "User should have received cTokens");
-
-    // Verify: shares burned
-    let shares_bal = setup::token_balance(&mut env.svm, &user_shares_ata);
-    assert_eq!(shares_bal, 0, "All shares should be burned");
 }

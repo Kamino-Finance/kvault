@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-kvault:
+    name: Build kvault (solana-verify)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install essentials
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config build-essential libudev-dev
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+        with:
+          toolchain: "1.97.1"
+
+      # `target` is not cached: the Docker build writes root-owned keypairs that `tar` cannot read.
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          shared-key: "build-kvault"
+          cache-targets: "false"
+
+      - name: Install solana-verify
+        run: cargo install --locked solana-verify --version 0.6.1
+
+      # Agave 4.3.2's image, which builds SBPF v3. solana-verify has no entry for it yet, so it is
+      # passed by digest.
+      - name: Build with solana-verify
+        run: solana-verify build --library-name kamino_vault --base-image solanafoundation/solana-verifiable-build@sha256:c4af3f46594d74759cf6bb0cc0565ec46a1b6abd66272a5bc969601947df4a3a
+
+      - name: Print executable hash
+        run: solana-verify get-executable-hash target/deploy/kamino_vault.so
+
+      - name: Upload .so artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kamino-vault-so
+          path: target/deploy/kamino_vault.so
+          retention-days: 7
+
+  kvault-interface-tests:
+    name: kvault-interface tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+        with:
+          toolchain: "1.97.1"
+          components: clippy
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          shared-key: "kvault-interface"
+          workspaces: "libs/kvault-interface -> target"
+
+      - name: Run unit tests
+        working-directory: libs/kvault-interface
+        run: cargo test --locked --lib
+
+      - name: Run doctests
+        working-directory: libs/kvault-interface
+        run: cargo test --locked --doc
+
+      - name: Clippy
+        working-directory: libs/kvault-interface
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+  # The library (not its tests and examples, which need a newer Rust) must compile on its MSRV.
+  kvault-interface-msrv:
+    name: kvault-interface MSRV (1.89) check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+        with:
+          toolchain: "1.89.0"
+
+      - name: cargo check on MSRV
+        working-directory: libs/kvault-interface
+        run: cargo +1.89.0 check --locked --lib
+
+  # The LiteSVM tests are their own workspace (LiteSVM 0.18 pins its Solana crates and needs Rust
+  # 1.97.1). They load target/deploy/kamino_vault.so and target/deploy/kamino_lending.so.
+  kvault-interface-integration:
+    name: kvault-interface integration tests
+    needs: [build-kvault]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+        with:
+          toolchain: "1.97.1"
+          components: clippy
+
+      - name: Download .so artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: kamino-vault-so
+          path: target/deploy
+
+      # The tag comes from Cargo.toml, so the tests run the klend release that the program uses.
+      - name: Download klend .so
+        run: |
+          tag=$(sed -n 's/^kamino_lending = .*tag = "\([^"]*\)".*/\1/p' Cargo.toml)
+          curl -fsSL --retry 3 --retry-all-errors -o target/deploy/kamino_lending.so \
+            "https://github.com/Kamino-Finance/klend/releases/download/$tag/kamino_lending.so"
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          shared-key: "kvault-interface-integration"
+          workspaces: "libs/kvault-interface/integration -> target"
+
+      # No `--locked` in this workspace: its Cargo.lock is git-ignored.
+      - name: Clippy
+        working-directory: libs/kvault-interface/integration
+        run: cargo clippy --profile ci --all-targets -- -D warnings
+
+      - name: Run integration tests
+        working-directory: libs/kvault-interface/integration
+        run: cargo test --profile ci
+
+  kvault-interface-fmt:
+    name: kvault-interface fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+        with:
+          components: rustfmt
+          toolchain: nightly-2026-01-01
+
+      - name: Fmt
+        working-directory: libs/kvault-interface
+        run: cargo +nightly-2026-01-01 fmt --all -- --check
+
+      # `cargo fmt --all` above doesn't reach the separate integration workspace.
+      - name: Fmt (integration tests)
+        working-directory: libs/kvault-interface/integration
+        run: cargo +nightly-2026-01-01 fmt --all -- --check

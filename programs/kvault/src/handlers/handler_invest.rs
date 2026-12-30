@@ -1,13 +1,10 @@
-use anchor_lang::{
-    prelude::*,
-    solana_program::sysvar::{instructions::Instructions as SysInstructions, SysvarId},
-    Accounts,
-};
+use anchor_lang::{prelude::*, Accounts};
 use anchor_spl::{
-    token::Token,
-    token_interface::{self, accessor::amount, Mint, TokenAccount, TokenInterface},
+    token::{accessor::amount, Token},
+    token_interface::{self, Mint, TokenAccount, TokenInterface},
 };
 use kamino_lending::Reserve;
+use solana_program::sysvar;
 
 use crate::{
     kmsg,
@@ -26,10 +23,7 @@ use crate::{
 
 
 
-pub fn process<'info>(
-    ctx: Context<'_, '_, '_, 'info, Invest<'info>>,
-    max_amount: u64,
-) -> Result<()> {
+pub fn process<'info>(ctx: Context<'info, Invest<'info>>, max_amount: u64) -> Result<()> {
     let mut cpi_mem = CpiMemoryLender::build_cpi_memory_lender_with_max_data(
         ctx.accounts.to_account_infos(),
         ctx.remaining_accounts,
@@ -105,7 +99,7 @@ pub fn process<'info>(
        
         token_interface::transfer_checked(
             CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 token_interface::TransferChecked {
                     from: ctx.accounts.payer_token_account.to_account_info(),
                     to: ctx.accounts.token_vault.to_account_info(),
@@ -211,7 +205,7 @@ pub struct Invest<'info> {
 
     /// CHECK: has_one check on the vault_state
     #[account(mut)]
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     // Deterministic, PDA
     #[account(mut,
@@ -229,15 +223,15 @@ pub struct Invest<'info> {
     )]
     pub reserve: AccountLoader<'info, Reserve>,
     /// CHECK: on klend CPI call
-    pub lending_market: AccountInfo<'info>,
+    pub lending_market: UncheckedAccount<'info>,
     /// CHECK: on klend CPI call
-    pub lending_market_authority: AccountInfo<'info>,
-    /// CHECK: on klend CPI call
-    #[account(mut)]
-    pub reserve_liquidity_supply: AccountInfo<'info>,
+    pub lending_market_authority: UncheckedAccount<'info>,
     /// CHECK: on klend CPI call
     #[account(mut)]
-    pub reserve_collateral_mint: AccountInfo<'info>,
+    pub reserve_liquidity_supply: UncheckedAccount<'info>,
+    /// CHECK: on klend CPI call
+    #[account(mut)]
+    pub reserve_collateral_mint: UncheckedAccount<'info>,
 
     #[account(
         seeds = [WHITELISTED_RESERVES_SEED, reserve.key().as_ref()],
@@ -250,8 +244,8 @@ pub struct Invest<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 
     /// CHECK: Syvar Instruction allowing introspection, fixed address
-    #[account(address = SysInstructions::id())]
-    pub instruction_sysvar_account: AccountInfo<'info>,
+    #[account(address = sysvar::instructions::ID)]
+    pub instruction_sysvar_account: UncheckedAccount<'info>,
     // This context (list of accounts) has a lot of remaining accounts,
     // - All reserves entries of this vault
     // - All of the associated lending market accounts

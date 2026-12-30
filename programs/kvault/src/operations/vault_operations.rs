@@ -148,6 +148,7 @@ struct VaultHoldingsAndCurrentAUM {
 
 
 
+
 fn update_vault_fees_and_validate_holdings_aum<'info, T>(
     vault: &mut VaultState,
     reserves_iter: impl Iterator<Item = T>,
@@ -383,7 +384,7 @@ where
 
     charge_fees(vault, invested, current_timestamp)?;
 
-    let total_fees = Fraction::from_bits(vault.pending_fees_sf);
+    let total_fees = vault.get_pending_fees();
 
    
     let available_to_send_to_user_f = Fraction::from(available).min(total_fees);
@@ -1716,6 +1717,12 @@ pub mod common {
     pub fn deposit_crank_funds(vault: &mut VaultState, amount: u64) {
         vault.available_crank_funds += amount;
     }
+
+   
+   
+    static_assertions::const_assert_eq!(std::mem::size_of::<InvestedReserve>(), 80);
+    static_assertions::const_assert_eq!(std::mem::size_of::<Invested>(), 2016);
+    static_assertions::const_assert_eq!(std::mem::size_of::<Holdings>(), 2048);
 
     #[repr(C)]
     #[derive(Default, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]

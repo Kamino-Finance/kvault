@@ -2,7 +2,8 @@ use anchor_lang::prelude::*;
 use kamino_lending::fraction::Fraction;
 
 use crate::{
-    operations::vault_operations::common::InvestedReserve, utils::consts::VAULT_ALLOCATION_SIZE,
+    operations::vault_operations::common::InvestedReserve,
+    utils::{consts::VAULT_ALLOCATION_SIZE, pod::PodU128},
 };
 
 use super::CtokenCap;
@@ -29,18 +30,18 @@ pub struct VaultAllocation {
 
     pub ctoken_allocation: u64,
     pub last_invest_slot: u64,
-    pub token_target_allocation_sf: u128,
+    pub token_target_allocation_sf: PodU128,
 
     pub state_padding: [u64; 128],
 }
 
 impl VaultAllocation {
     pub fn get_token_target_allocation(&self) -> Fraction {
-        Fraction::from_bits(self.token_target_allocation_sf)
+        Fraction::from_bits(self.token_target_allocation_sf.into())
     }
 
     pub fn set_token_target_allocation(&mut self, token_target_allocation: Fraction) {
-        self.token_target_allocation_sf = token_target_allocation.to_bits();
+        self.token_target_allocation_sf = token_target_allocation.to_bits().into();
     }
 
     pub fn can_be_removed(&self) -> bool {
@@ -69,7 +70,7 @@ impl Default for VaultAllocation {
             ctoken_vault: Pubkey::default(),
             target_allocation_weight: 0,
             ctoken_allocation: 0,
-            token_target_allocation_sf: 0,
+            token_target_allocation_sf: PodU128::default(),
             token_allocation_cap: u64::MAX,
             ctoken_allocation_cap: u64::MAX,
             last_invest_slot: 0,

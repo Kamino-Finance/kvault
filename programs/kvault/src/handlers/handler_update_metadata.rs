@@ -4,7 +4,7 @@ use anchor_spl::metadata::{Metadata, MetadataAccount};
 use crate::{utils::metadata, VaultState};
 
 pub fn process<'info>(
-    ctx: Context<'_, '_, '_, 'info, UpdateSharesMetadata<'info>>,
+    ctx: Context<'info, UpdateSharesMetadata<'info>>,
     name: String,
     symbol: String,
     uri: String,
@@ -36,7 +36,7 @@ pub struct UpdateSharesMetadata<'info> {
     pub vault_state: AccountLoader<'info, VaultState>,
 
     /// CHECK: vault checks this
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     /// CHECK: validated by the downstream metaplex metadata program
     #[account(

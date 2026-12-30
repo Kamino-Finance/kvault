@@ -71,7 +71,7 @@ fn invoke_deposit_reserve_liquidity(
 
     let mut data = [0_u8; KLEND_CPI_U64_ARG_DATA_LEN];
     let discriminator = kamino_lending::instruction::DepositReserveLiquidity::DISCRIMINATOR;
-    data[..discriminator.len()].copy_from_slice(&discriminator);
+    data[..discriminator.len()].copy_from_slice(discriminator);
     let mut writer = &mut data[discriminator.len()..];
     borsh::to_writer(&mut writer, &liquidity_amount).unwrap();
 
@@ -99,7 +99,7 @@ fn invoke_redeem_reserve_collateral(
 
     let mut data = [0_u8; KLEND_CPI_U64_ARG_DATA_LEN];
     let discriminator = kamino_lending::instruction::RedeemReserveCollateral::DISCRIMINATOR;
-    data[..discriminator.len()].copy_from_slice(&discriminator);
+    data[..discriminator.len()].copy_from_slice(discriminator);
     let mut writer = &mut data[discriminator.len()..];
     borsh::to_writer(&mut writer, &collateral_amount).unwrap();
 

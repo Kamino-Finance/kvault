@@ -63,30 +63,24 @@ pub mod kamino_vault {
         handler_update_reserve_allocation::process_v2(ctx, weight, cap, ctoken_allocation_cap)
     }
 
-    pub fn deposit<'info>(
-        ctx: Context<'_, '_, '_, 'info, Deposit<'info>>,
-        max_amount: u64,
-    ) -> Result<()> {
+    pub fn deposit<'info>(ctx: Context<'info, Deposit<'info>>, max_amount: u64) -> Result<()> {
         deposit_with_min_shares_out(ctx, max_amount, 0)
     }
 
     pub fn deposit_with_min_shares_out<'info>(
-        ctx: Context<'_, '_, '_, 'info, Deposit<'info>>,
+        ctx: Context<'info, Deposit<'info>>,
         max_amount: u64,
         min_shares_out: u64,
     ) -> Result<()> {
         handler_deposit::process(ctx, max_amount, min_shares_out)
     }
 
-    pub fn buy<'info>(
-        ctx: Context<'_, '_, '_, 'info, Deposit<'info>>,
-        max_amount: u64,
-    ) -> Result<()> {
+    pub fn buy<'info>(ctx: Context<'info, Deposit<'info>>, max_amount: u64) -> Result<()> {
         buy_with_min_shares_out(ctx, max_amount, 0)
     }
 
     pub fn buy_with_min_shares_out<'info>(
-        ctx: Context<'_, '_, '_, 'info, Deposit<'info>>,
+        ctx: Context<'info, Deposit<'info>>,
         max_amount: u64,
         min_shares_out: u64,
     ) -> Result<()> {
@@ -95,23 +89,17 @@ pub mod kamino_vault {
         handler_deposit::process(ctx, max_amount, min_shares_out)
     }
 
-    pub fn withdraw<'info>(
-        ctx: Context<'_, '_, '_, 'info, Withdraw<'info>>,
-        shares_amount: u64,
-    ) -> Result<()> {
+    pub fn withdraw<'info>(ctx: Context<'info, Withdraw<'info>>, shares_amount: u64) -> Result<()> {
         handler_withdraw::withdraw(ctx, shares_amount)
     }
 
-    pub fn sell<'info>(
-        ctx: Context<'_, '_, '_, 'info, Withdraw<'info>>,
-        shares_amount: u64,
-    ) -> Result<()> {
+    pub fn sell<'info>(ctx: Context<'info, Withdraw<'info>>, shares_amount: u64) -> Result<()> {
        
        
         handler_withdraw::withdraw(ctx, shares_amount)
     }
 
-    pub fn invest<'info>(ctx: Context<'_, '_, '_, 'info, Invest<'info>>) -> Result<()> {
+    pub fn invest<'info>(ctx: Context<'info, Invest<'info>>) -> Result<()> {
         handler_invest::process(ctx, u64::MAX)
     }
 
@@ -119,14 +107,14 @@ pub mod kamino_vault {
 
 
     pub fn invest_with_max_amount<'info>(
-        ctx: Context<'_, '_, '_, 'info, Invest<'info>>,
+        ctx: Context<'info, Invest<'info>>,
         max_amount: u64,
     ) -> Result<()> {
         handler_invest::process(ctx, max_amount)
     }
 
     pub fn update_vault_config<'info>(
-        ctx: Context<'_, '_, '_, 'info, UpdateVaultConfig<'info>>,
+        ctx: Context<'info, UpdateVaultConfig<'info>>,
         entry: VaultConfigField,
         data: Vec<u8>,
     ) -> Result<()> {
@@ -134,24 +122,24 @@ pub mod kamino_vault {
     }
 
     pub fn withdraw_pending_fees<'info>(
-        ctx: Context<'_, '_, '_, 'info, WithdrawPendingFees<'info>>,
+        ctx: Context<'info, WithdrawPendingFees<'info>>,
     ) -> Result<()> {
         handler_withdraw_pending_fees::process(ctx)
     }
 
-    pub fn update_admin<'info>(ctx: Context<'_, '_, '_, 'info, UpdateAdmin<'info>>) -> Result<()> {
+    pub fn update_admin<'info>(ctx: Context<'info, UpdateAdmin<'info>>) -> Result<()> {
         handler_update_admin::process(ctx)
     }
 
     pub fn give_up_pending_fees<'info>(
-        ctx: Context<'_, '_, '_, 'info, GiveUpPendingFees<'info>>,
+        ctx: Context<'info, GiveUpPendingFees<'info>>,
         max_amount_to_give_up: u64,
     ) -> Result<()> {
         handler_give_up_pending_fees::process(ctx, max_amount_to_give_up)
     }
 
     pub fn initialize_shares_metadata<'info>(
-        ctx: Context<'_, '_, '_, 'info, InitializeSharesMetadata<'info>>,
+        ctx: Context<'info, InitializeSharesMetadata<'info>>,
         name: String,
         symbol: String,
         uri: String,
@@ -160,7 +148,7 @@ pub mod kamino_vault {
     }
 
     pub fn update_shares_metadata<'info>(
-        ctx: Context<'_, '_, '_, 'info, UpdateSharesMetadata<'info>>,
+        ctx: Context<'info, UpdateSharesMetadata<'info>>,
         name: String,
         symbol: String,
         uri: String,
@@ -169,7 +157,7 @@ pub mod kamino_vault {
     }
 
     pub fn withdraw_from_available<'info>(
-        ctx: Context<'_, '_, '_, 'info, WithdrawFromAvailable<'info>>,
+        ctx: Context<'info, WithdrawFromAvailable<'info>>,
         shares_amount: u64,
     ) -> Result<()> {
         handler_withdraw::withdraw_from_available(ctx, shares_amount)
@@ -210,7 +198,7 @@ pub mod kamino_vault {
     }
 
     pub fn redeem_in_kind<'info>(
-        ctx: Context<'_, '_, '_, 'info, RedeemInKind<'info>>,
+        ctx: Context<'info, RedeemInKind<'info>>,
         shares_amount: u64,
     ) -> Result<()> {
         handler_redeem_in_kind::redeem_in_kind(ctx, shares_amount)
@@ -421,4 +409,3 @@ pub enum KaminoVaultError {
 }
 
 pub type KaminoVaultResult<T = ()> = std::result::Result<T, KaminoVaultError>;
-

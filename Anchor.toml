@@ -1,10 +1,13 @@
-[features]
-seeds = false
-skip-lint = false
-
-[programs.localnet]
-kvault = "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd"
-
 [provider]
-cluster = "localnet"
-wallet = "/wallet.json"
+# these are overridden in the command line, provider wallet still needed for anchor cli
+cluster = "http://127.0.0.1:8899"
+wallet = "./keys/localnet/owner.json"
+
+# Anchor 1.x rewrites `declare_id!` from this section when it is missing; the program picks its id
+# per cluster feature in src/program_id.rs.
+[programs.localnet]
+kamino_vault = "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd"
+
+# Any other `anchor` re-runs itself as this version, installing it with avm first if needed.
+[toolchain]
+anchor_version = "1.2.2"

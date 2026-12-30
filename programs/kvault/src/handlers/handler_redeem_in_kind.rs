@@ -2,8 +2,8 @@ use std::convert::TryFrom;
 
 use anchor_lang::prelude::*;
 use anchor_spl::{
-    token::Token,
-    token_interface::{accessor::amount, Mint, TokenAccount},
+    token::{accessor::amount, Token},
+    token_interface::{Mint, TokenAccount},
 };
 use kamino_lending::{fraction::Fraction, Reserve};
 
@@ -24,7 +24,7 @@ use crate::{
 };
 
 pub fn redeem_in_kind<'info>(
-    ctx: Context<'_, '_, '_, 'info, RedeemInKind<'info>>,
+    ctx: Context<'info, RedeemInKind<'info>>,
     shares_amount: u64,
 ) -> Result<()> {
     let all_accounts = ctx.accounts.to_account_infos();
@@ -151,7 +151,7 @@ pub struct RedeemInKind<'info> {
     pub global_config: AccountLoader<'info, GlobalConfig>,
 
     /// CHECK: has_one check in vault_state
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     /// CHECK: check in logic if there is allocation for this reserve
     #[account(mut)]

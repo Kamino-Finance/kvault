@@ -1,11 +1,12 @@
 use std::convert::TryFrom;
 
-use anchor_lang::{prelude::*, solana_program::sysvar};
+use anchor_lang::prelude::*;
 use anchor_spl::{
-    token::Token,
-    token_interface::{accessor::amount, Mint, TokenAccount, TokenInterface},
+    token::{accessor::amount, Token},
+    token_interface::{Mint, TokenAccount, TokenInterface},
 };
 use kamino_lending::Reserve;
+use solana_program::sysvar;
 
 use crate::{
     operations::{
@@ -23,10 +24,7 @@ use crate::{
     GlobalConfig, KaminoVaultError, VaultState,
 };
 
-pub fn withdraw<'info>(
-    ctx: Context<'_, '_, '_, 'info, Withdraw<'info>>,
-    shares_amount: u64,
-) -> Result<()> {
+pub fn withdraw<'info>(ctx: Context<'info, Withdraw<'info>>, shares_amount: u64) -> Result<()> {
     let withdraw_from_available = &ctx.accounts.withdraw_from_available;
     let withdraw_from_reserve = &ctx.accounts.withdraw_from_reserve_accounts;
 
@@ -49,7 +47,7 @@ pub fn withdraw<'info>(
 }
 
 pub fn withdraw_from_available<'info>(
-    ctx: Context<'_, '_, '_, 'info, WithdrawFromAvailable<'info>>,
+    ctx: Context<'info, WithdrawFromAvailable<'info>>,
     shares_amount: u64,
 ) -> Result<()> {
     let (shares_to_withdraw_event, withdraw_result_event) =
@@ -97,18 +95,21 @@ pub struct WithdrawFromInvested<'info> {
     )]
     pub ctoken_vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
-    pub lending_market: AccountInfo<'info>,
-    pub lending_market_authority: AccountInfo<'info>,
+    /// CHECK: passed to Klend's `redeem_reserve_collateral`, which requires `reserve.lending_market`
+    pub lending_market: UncheckedAccount<'info>,
+    /// CHECK: passed to Klend's `redeem_reserve_collateral`, which checks its PDA seeds
+    pub lending_market_authority: UncheckedAccount<'info>,
     #[account(mut)]
     pub reserve_liquidity_supply: Box<InterfaceAccount<'info, TokenAccount>>,
+    /// CHECK: passed to Klend's `redeem_reserve_collateral`, which requires `reserve.collateral.mint_pubkey`
     #[account(mut)]
-    pub reserve_collateral_mint: AccountInfo<'info>,
+    pub reserve_collateral_mint: UncheckedAccount<'info>,
 
     pub reserve_collateral_token_program: Program<'info, Token>,
 
     /// CHECK: account constraints checked in account trait
     #[account(address = sysvar::instructions::ID)]
-    pub instruction_sysvar_account: AccountInfo<'info>,
+    pub instruction_sysvar_account: UncheckedAccount<'info>,
 }
 
 #[event_cpi]
@@ -137,7 +138,7 @@ pub struct WithdrawFromAvailable<'info> {
     pub token_vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
     /// CHECK: has_one check in vault_state
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     /// CHECK: vault_state checks the token mint and the token program
     #[account(mut,
@@ -149,7 +150,7 @@ pub struct WithdrawFromAvailable<'info> {
 
     /// CHECK: has_one check on the vault state account
     #[account(mut)]
-    pub token_mint: AccountInfo<'info>,
+    pub token_mint: UncheckedAccount<'info>,
 
     #[account(mut,
         token::mint = shares_mint,

@@ -8,7 +8,6 @@ use crate::{
     GlobalConfig, KaminoVaultError,
 };
 
-#[cfg(not(feature = "idl-build"))]
 pub fn process(ctx: Context<InitGlobalConfig>) -> Result<()> {
     let global_config = &mut ctx.accounts.global_config.load_init()?;
     global_config.init(
@@ -19,11 +18,6 @@ pub fn process(ctx: Context<InitGlobalConfig>) -> Result<()> {
     );
 
     Ok(())
-}
-
-#[cfg(feature = "idl-build")]
-pub fn process(_ctx: Context<InitGlobalConfig>) -> Result<()> {
-    panic!("This instruction is not available in idl-build mode");
 }
 
 #[derive(Accounts)]
@@ -43,11 +37,7 @@ pub struct InitGlobalConfig<'info> {
     #[account(
         address = pda::program_data(),
     )]
-    #[cfg(not(feature = "idl-build"))]
     pub program_data: Account<'info, ProgramData>,
-
-    #[cfg(feature = "idl-build")]
-    pub program_data: AccountInfo<'info>,
 
     pub system_program: Program<'info, System>,
     pub rent: Sysvar<'info, Rent>,

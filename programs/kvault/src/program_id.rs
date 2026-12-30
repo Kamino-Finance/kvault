@@ -1,5 +1,5 @@
 use anchor_lang::prelude::Pubkey;
-use anchor_lang::solana_program::pubkey;
+use solana_program::pubkey;
 
 #[cfg(all(feature = "mainnet", feature = "staging"))]
 compile_error!("'mainnet' and 'staging' features are mutually exclusive. Have you missed to disable default features?");

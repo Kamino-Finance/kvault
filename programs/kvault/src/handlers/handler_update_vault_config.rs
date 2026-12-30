@@ -12,7 +12,7 @@ use crate::{
 };
 
 pub fn process<'info>(
-    ctx: Context<'_, '_, '_, 'info, UpdateVaultConfig<'info>>,
+    ctx: Context<'info, UpdateVaultConfig<'info>>,
     entry: VaultConfigField,
     data: &[u8],
 ) -> Result<()> {

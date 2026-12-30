@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 use crate::{operations::vault_operations, utils::cpi_mem::CpiMemoryLender, VaultState};
 
 pub fn process<'info>(
-    ctx: Context<'_, '_, '_, 'info, GiveUpPendingFees<'info>>,
+    ctx: Context<'info, GiveUpPendingFees<'info>>,
     max_amount_to_give_up: u64,
 ) -> Result<()> {
     let mut cpi_mem: CpiMemoryLender<'_> = CpiMemoryLender::build_cpi_memory_lender(

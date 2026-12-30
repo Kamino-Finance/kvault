@@ -1,5 +1,8 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{accessor, Mint, TokenAccount, TokenInterface};
+use anchor_spl::{
+    token::accessor,
+    token_interface::{Mint, TokenAccount, TokenInterface},
+};
 
 use crate::{
     operations::vault_operations, utils::token_ops::tokens::UserTransferAccounts, KaminoVaultError,

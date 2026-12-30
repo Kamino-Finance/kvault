@@ -3,7 +3,8 @@ use bytemuck::Zeroable;
 use kamino_lending::{fraction::Fraction, utils::FractionExtra};
 
 use crate::{
-    operations::vault_operations::common::Invested, utils::consts::VAULT_STATE_SIZE,
+    operations::vault_operations::common::Invested,
+    utils::{consts::VAULT_STATE_SIZE, pod::PodU128},
     KaminoVaultError,
 };
 
@@ -42,12 +43,12 @@ pub struct VaultState {
     pub performance_fee_bps: u64,
     pub management_fee_bps: u64,
     pub last_fee_charge_timestamp: u64,
-    pub prev_aum_sf: u128,
+    pub prev_aum_sf: PodU128,
    
-    pub pending_fees_sf: u128,
+    pub pending_fees_sf: PodU128,
 
     pub vault_allocation_strategy: [VaultAllocation; MAX_RESERVES],
-    pub padding_1: [u128; 256],
+    pub padding_1: [PodU128; 256],
 
    
     pub min_deposit_amount: u64,
@@ -58,9 +59,9 @@ pub struct VaultState {
 
     pub pending_admin: Pubkey,
 
-    pub cumulative_earned_interest_sf: u128,
-    pub cumulative_mgmt_fees_sf: u128,
-    pub cumulative_perf_fees_sf: u128,
+    pub cumulative_earned_interest_sf: PodU128,
+    pub cumulative_mgmt_fees_sf: PodU128,
+    pub cumulative_perf_fees_sf: PodU128,
 
     pub name: [u8; 40],
     pub vault_lookup_table: Pubkey,
@@ -86,7 +87,7 @@ pub struct VaultState {
     pub reward_info: VaultRewardInfo,
 
     pub permissioning_authority: Pubkey,
-    pub padding_3: [u128; 230],
+    pub padding_3: [PodU128; 230],
 }
 
 impl Default for VaultState {
@@ -97,19 +98,19 @@ impl Default for VaultState {
 
 impl VaultState {
     pub fn get_pending_fees(&self) -> Fraction {
-        Fraction::from_bits(self.pending_fees_sf)
+        Fraction::from_bits(self.pending_fees_sf.into())
     }
 
     pub fn set_pending_fees(&mut self, pending_fees: Fraction) {
-        self.pending_fees_sf = pending_fees.to_bits();
+        self.pending_fees_sf = pending_fees.to_bits().into();
     }
 
     pub fn get_prev_aum(&self) -> Fraction {
-        Fraction::from_bits(self.prev_aum_sf)
+        Fraction::from_bits(self.prev_aum_sf.into())
     }
 
     pub fn set_prev_aum(&mut self, current_aum: Fraction) {
-        self.prev_aum_sf = current_aum.to_bits();
+        self.prev_aum_sf = current_aum.to_bits().into();
     }
 
     pub fn get_reserves_count(&self) -> usize {
@@ -131,27 +132,27 @@ impl VaultState {
     }
 
     pub fn get_cumulative_earned_interest(&self) -> Fraction {
-        Fraction::from_bits(self.cumulative_earned_interest_sf)
+        Fraction::from_bits(self.cumulative_earned_interest_sf.into())
     }
 
     pub fn set_cumulative_earned_interest(&mut self, cumulative_earned_interest: Fraction) {
-        self.cumulative_earned_interest_sf = cumulative_earned_interest.to_bits();
+        self.cumulative_earned_interest_sf = cumulative_earned_interest.to_bits().into();
     }
 
     pub fn get_cumulative_mgmt_fees(&self) -> Fraction {
-        Fraction::from_bits(self.cumulative_mgmt_fees_sf)
+        Fraction::from_bits(self.cumulative_mgmt_fees_sf.into())
     }
 
     pub fn set_cumulative_mgmt_fees(&mut self, cumulative_mgmt_fees: Fraction) {
-        self.cumulative_mgmt_fees_sf = cumulative_mgmt_fees.to_bits();
+        self.cumulative_mgmt_fees_sf = cumulative_mgmt_fees.to_bits().into();
     }
 
     pub fn get_cumulative_perf_fees(&self) -> Fraction {
-        Fraction::from_bits(self.cumulative_perf_fees_sf)
+        Fraction::from_bits(self.cumulative_perf_fees_sf.into())
     }
 
     pub fn set_cumulative_perf_fees(&mut self, cumulative_perf_fees: Fraction) {
-        self.cumulative_perf_fees_sf = cumulative_perf_fees.to_bits();
+        self.cumulative_perf_fees_sf = cumulative_perf_fees.to_bits().into();
     }
 
     pub fn vault_allows_allocations_in_whitelisted_reserves_only(&self) -> bool {
@@ -224,9 +225,9 @@ impl VaultState {
             || self.shares_issued != 0
             || self.performance_fee_bps != 0
             || self.management_fee_bps != 0
-            || self.pending_fees_sf != 0
+            || self.get_pending_fees() != Fraction::ZERO
             || self.last_fee_charge_timestamp != 0
-            || self.prev_aum_sf != 0
+            || self.get_prev_aum() != Fraction::ZERO
         {
             return err!(KaminoVaultError::InitialAccountingIncorrect);
         }
@@ -301,7 +302,7 @@ impl VaultState {
                     ctoken_vault,
                     target_allocation_weight,
                     ctoken_allocation: 0,
-                    token_target_allocation_sf: 0,
+                    token_target_allocation_sf: PodU128::default(),
                     token_allocation_cap: allocation_cap,
                     ctoken_allocation_cap: ctoken_allocation_cap.raw(),
                     last_invest_slot: 0,
@@ -459,3 +460,6 @@ impl VaultState {
         }
     }
 }
+
+
+

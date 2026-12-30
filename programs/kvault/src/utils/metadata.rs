@@ -1,6 +1,6 @@
 use anchor_lang::{
     prelude::{AccountInfo, CpiContext},
-    Key, Result, ToAccountInfo,
+    Key, Result,
 };
 use anchor_spl::metadata::mpl_token_metadata::types::DataV2;
 
@@ -36,7 +36,7 @@ pub fn init<'info>(
 
     anchor_spl::metadata::create_metadata_accounts_v3(
         CpiContext::new_with_signer(
-            metadata_program.to_account_info(),
+            metadata_program.key(),
             anchor_spl::metadata::CreateMetadataAccountsV3 {
                 metadata: shares_metadata,
                 mint: shares_mint,
@@ -84,7 +84,7 @@ pub fn update<'info>(
 
     anchor_spl::metadata::update_metadata_accounts_v2(
         CpiContext::new_with_signer(
-            metadata_program,
+            metadata_program.key(),
             anchor_spl::metadata::UpdateMetadataAccountsV2 {
                 metadata: shares_metadata,
                 update_authority: shares_mint_authority,

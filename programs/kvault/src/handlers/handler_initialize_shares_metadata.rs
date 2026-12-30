@@ -4,7 +4,7 @@ use anchor_spl::{metadata::Metadata, token::Mint};
 use crate::{utils::metadata, VaultState};
 
 pub fn process<'info>(
-    ctx: Context<'_, '_, '_, 'info, InitializeSharesMetadata<'info>>,
+    ctx: Context<'info, InitializeSharesMetadata<'info>>,
     name: String,
     symbol: String,
     uri: String,
@@ -44,11 +44,11 @@ pub struct InitializeSharesMetadata<'info> {
     pub shares_mint: Account<'info, Mint>,
 
     /// CHECK: vault checks this
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     /// CHECK: validated empty by the downstream metaplex metadata program
     #[account(mut)]
-    pub shares_metadata: AccountInfo<'info>,
+    pub shares_metadata: UncheckedAccount<'info>,
 
     pub system_program: Program<'info, System>,
     pub rent: Sysvar<'info, Rent>,

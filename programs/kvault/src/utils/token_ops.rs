@@ -1,4 +1,4 @@
-use anchor_lang::prelude::{AccountInfo, CpiContext, Result, ToAccountInfo};
+use anchor_lang::prelude::{AccountInfo, CpiContext, Key, Result, ToAccountInfo};
 use anchor_spl::token_interface;
 
 use super::consts::BASE_VAULT_AUTHORITY_SEED;
@@ -25,7 +25,7 @@ pub mod shares {
 
         anchor_spl::token::mint_to(
             CpiContext::new_with_signer(
-                token_program,
+                token_program.key(),
                 anchor_spl::token::MintTo {
                     mint: shares_mint,
                     to: user_shares_ata,
@@ -48,7 +48,7 @@ pub mod shares {
     ) -> Result<()> {
         anchor_spl::token::burn(
             CpiContext::new(
-                token_program,
+                token_program.key(),
                 anchor_spl::token::Burn {
                     mint: shares_mint,
                     from: user_shares_ata,
@@ -99,7 +99,7 @@ pub mod tokens {
         if amount > 0 {
             token_interface::transfer_checked(
                 CpiContext::new_with_signer(
-                    accounts.token_program.clone(),
+                    accounts.token_program.key(),
                     token_interface::TransferChecked {
                         to: accounts.token_ata.clone(),
                         from: accounts.token_vault.clone(),
@@ -123,7 +123,7 @@ pub mod tokens {
     ) -> Result<()> {
         token_interface::transfer_checked(
             CpiContext::new(
-                accounts.token_program.clone(),
+                accounts.token_program.key(),
                 token_interface::TransferChecked {
                     from: accounts.token_ata.clone(),
                     to: accounts.token_vault.clone(),

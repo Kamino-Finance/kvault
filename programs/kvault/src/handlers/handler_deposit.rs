@@ -16,7 +16,7 @@ use crate::{
 };
 
 pub fn process<'info>(
-    ctx: Context<'_, '_, '_, 'info, Deposit<'info>>,
+    ctx: Context<'info, Deposit<'info>>,
     max_amount: u64,
     min_shares_out: u64,
 ) -> Result<()> {
@@ -143,7 +143,7 @@ pub struct Deposit<'info> {
     pub token_mint: Box<InterfaceAccount<'info, Mint>>,
 
     /// CHECK: vault_state has_one check
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     /// CHECK: vault_state has_one check
     #[account(mut,

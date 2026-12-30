@@ -85,7 +85,7 @@ pub struct InitVault<'info> {
 
     /// CHECK: PDA owned by the program
     #[account(seeds = [BASE_VAULT_AUTHORITY_SEED, vault_state.key().as_ref()], bump)]
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     #[account(init,
         seeds = [TOKEN_VAULT_SEED, vault_state.key().as_ref()],

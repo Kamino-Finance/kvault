@@ -1,5 +1,8 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{accessor, Mint, TokenAccount, TokenInterface};
+use anchor_spl::{
+    token::accessor,
+    token_interface::{Mint, TokenAccount, TokenInterface},
+};
 
 use crate::{
     operations::vault_operations,
@@ -79,7 +82,7 @@ pub struct WithdrawRewards<'info> {
     pub token_vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
     /// CHECK: This authority is stored in the vault state
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     #[account(
         mut,

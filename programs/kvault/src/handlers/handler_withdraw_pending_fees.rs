@@ -1,11 +1,12 @@
 use std::convert::TryFrom;
 
-use anchor_lang::{prelude::*, solana_program::sysvar};
+use anchor_lang::prelude::*;
 use anchor_spl::{
-    token::Token,
-    token_interface::{accessor::amount, TokenAccount, TokenInterface},
+    token::{accessor::amount, Token},
+    token_interface::{TokenAccount, TokenInterface},
 };
 use kamino_lending::Reserve;
+use solana_program::sysvar;
 
 use crate::{
     operations::{
@@ -18,7 +19,7 @@ use crate::{
     KaminoVaultError, VaultState,
 };
 
-pub fn process<'info>(ctx: Context<'_, '_, '_, 'info, WithdrawPendingFees<'info>>) -> Result<()> {
+pub fn process<'info>(ctx: Context<'info, WithdrawPendingFees<'info>>) -> Result<()> {
     let mut cpi_mem = CpiMemoryLender::build_cpi_memory_lender(
         ctx.accounts.to_account_infos(),
         ctx.remaining_accounts,
@@ -174,7 +175,7 @@ pub struct WithdrawPendingFees<'info> {
 
     /// CHECK: This authority is stored in the vault state
     #[account(mut)]
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     /// CHECK: the fields of the token account are stored in the vault state
     #[account(mut,
@@ -186,18 +187,18 @@ pub struct WithdrawPendingFees<'info> {
 
     /// CHECK: has_one in the vault state
     #[account(mut)]
-    pub token_mint: AccountInfo<'info>,
+    pub token_mint: UncheckedAccount<'info>,
 
     /// CPI accounts
     /// CHECK: The account is checked on CPI calls
-    pub lending_market: AccountInfo<'info>,
+    pub lending_market: UncheckedAccount<'info>,
     /// CHECK: The account is checked on CPI calls
-    pub lending_market_authority: AccountInfo<'info>,
+    pub lending_market_authority: UncheckedAccount<'info>,
     #[account(mut)]
     pub reserve_liquidity_supply: Box<InterfaceAccount<'info, TokenAccount>>,
     /// CHECK: The account is checked on CPI calls
     #[account(mut)]
-    pub reserve_collateral_mint: AccountInfo<'info>,
+    pub reserve_collateral_mint: UncheckedAccount<'info>,
 
     pub klend_program: Program<'info, kamino_lending::program::KaminoLending>,
     pub token_program: Interface<'info, TokenInterface>,
@@ -205,7 +206,7 @@ pub struct WithdrawPendingFees<'info> {
 
     /// CHECK: account constraints checked in account trait
     #[account(address = sysvar::instructions::ID)]
-    pub instruction_sysvar_account: AccountInfo<'info>,
+    pub instruction_sysvar_account: UncheckedAccount<'info>,
     // This context (list of accounts) has a lot of remaining accounts,
     // - All reserves entries of this vault
     // - All of the associated lending market accounts

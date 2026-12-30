@@ -148,9 +148,9 @@ fn invoke_signed_and_recover_ix(
     #[cfg(target_os = "solana")]
     {
         let stable_instruction =
-            solana_program::stable_layout::stable_instruction::StableInstruction::from(instruction);
+            solana_stable_layout::stable_instruction::StableInstruction::from(instruction);
         let numeric_result = unsafe {
-            solana_program::syscalls::sol_invoke_signed_rust(
+            solana_cpi::syscalls::sol_invoke_signed_rust(
                 &stable_instruction as *const _ as *const u8,
                 account_infos as *const _ as *const u8,
                 account_infos.len() as u64,

@@ -121,7 +121,7 @@ pub struct UpdateReserveAllocation<'info> {
     pub vault_state: AccountLoader<'info, VaultState>,
 
     /// CHECK: has_one check in the vault_state
-    pub base_vault_authority: AccountInfo<'info>,
+    pub base_vault_authority: UncheckedAccount<'info>,
 
     #[account(mut,
         address = reserve.load()?.collateral.mint_pubkey,

@@ -122,6 +122,11 @@ jobs:
           curl -fsSL --retry 3 --retry-all-errors -o target/deploy/kamino_lending.so \
             "https://github.com/Kamino-Finance/klend/releases/download/$tag/kamino_lending.so"
 
+      # rust-cache only hashes a Cargo.lock that is on disk, so this makes the key follow new versions.
+      - name: Generate lockfile
+        working-directory: libs/kvault-interface/integration
+        run: cargo generate-lockfile
+
       - name: Rust Cache
         uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
         with:
